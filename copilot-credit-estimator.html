@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copilot Enterprise Credit Estimator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap');
+
+    :root {
+      --bg-1: #f6f7f2;
+      --bg-2: #eaf0df;
+      --card: #ffffff;
+      --ink: #142015;
+      --muted: #4a5e4d;
+      --accent: #1f7a4e;
+      --accent-2: #c9e26d;
+      --warn: #b55600;
+      --shadow: 0 18px 45px rgba(20, 32, 21, 0.14);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(201, 226, 109, 0.45), transparent 44%),
+        radial-gradient(circle at 88% 88%, rgba(31, 122, 78, 0.18), transparent 40%),
+        linear-gradient(140deg, var(--bg-1), var(--bg-2));
+      min-height: 100vh;
+      padding: 32px 18px;
+    }
+
+    .wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+      animation: rise 420ms ease-out;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero,
+    .panel,
+    .result {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 24px;
+      border: 1px solid rgba(31, 122, 78, 0.12);
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.2vw, 2rem);
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .panel {
+      grid-column: span 7;
+      padding: 20px;
+    }
+
+    .result {
+      grid-column: span 5;
+      padding: 20px;
+      border: 1px solid rgba(20, 32, 21, 0.08);
+      position: sticky;
+      top: 14px;
+      height: fit-content;
+    }
+
+    .section-title {
+      margin: 6px 0 12px;
+      font-size: 1rem;
+      color: var(--ink);
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    input,
+    select {
+      border: 1px solid rgba(20, 32, 21, 0.2);
+      background: #fff;
+      border-radius: 10px;
+      font: inherit;
+      color: var(--ink);
+      padding: 10px 11px;
+      width: 100%;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--accent);
+      outline: 2px solid rgba(31, 122, 78, 0.18);
+      outline-offset: 1px;
+    }
+
+    .full {
+      grid-column: span 2;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .range-pill {
+      min-width: 62px;
+      text-align: center;
+      background: #f2f7f1;
+      border: 1px solid rgba(20, 32, 21, 0.13);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.85rem;
+    }
+
+    .result h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--muted);
+    }
+
+    .big {
+      margin: 8px 0 14px;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .kpis {
+      display: grid;
+      gap: 10px;
+      margin: 8px 0 14px;
+    }
+
+    .kpi {
+      border: 1px solid rgba(20, 32, 21, 0.11);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fcfdfa;
+      font-size: 0.92rem;
+    }
+
+    .note {
+      margin-top: 10px;
+      background: #fff9ed;
+      border: 1px solid rgba(181, 86, 0, 0.28);
+      color: #6a3b07;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.87rem;
+      line-height: 1.4;
+    }
+
+    .confidence {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-radius: 999px;
+      padding: 6px 11px;
+      border: 1px solid rgba(20, 32, 21, 0.15);
+      font-size: 0.84rem;
+      margin-top: 4px;
+      background: #f4f8ef;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .mono {
+      font-family: "SF Mono", Consolas, Menlo, monospace;
+      font-size: 0.86rem;
+      color: #1e3324;
+      background: #f6f9f4;
+      border: 1px solid rgba(20, 32, 21, 0.1);
+      border-radius: 10px;
+      padding: 10px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .tips {
+      margin-top: 10px;
+      background: #f4f8ef;
+      border: 1px solid rgba(31, 122, 78, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .tips summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--accent);
+      list-style: none;
+      user-select: none;
+    }
+    .tips summary::-webkit-details-marker { display: none; }
+    .tips summary::before {
+      content: "▸ ";
+      display: inline-block;
+      transition: transform 150ms ease;
+    }
+    .tips[open] summary::before { content: "▾ "; }
+    .tips ol {
+      margin: 10px 0 4px;
+      padding-left: 20px;
+    }
+    .tips li { margin-bottom: 6px; }
+    .tips code {
+      background: #fff;
+      border: 1px solid rgba(20, 32, 21, 0.12);
+      border-radius: 4px;
+      padding: 0 4px;
+      font-family: "SF Mono", Consolas, Menlo, monospace;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 900px) {
+      .panel,
+      .result {
+        grid-column: span 12;
+        position: static;
+      }
+      .fields {
+        grid-template-columns: 1fr;
+      }
+      .full {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1 class="title">GitHub Copilot Enterprise — New Billing Explained</h1>
+      <p class="subtitle">
+        Copilot now uses <strong>AI credits</strong> (1 credit = $0.01 USD). Each developer gets a monthly
+        included allowance. This tool estimates how many credits a typical session consumes and
+        how that maps to your monthly allowance.
+      </p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2 class="section-title">Your Plan</h2>
+        <div class="fields">
+          <div class="field full">
+            <label for="planType">Plan</label>
+            <select id="planType">
+              <option value="business">Copilot Business — $19/user/mo — 1,900 credits included</option>
+              <option value="enterprise">Copilot Enterprise — $39/user/mo — 3,900 credits included</option>
+            </select>
+          </div>
+        </div>
+
+        <h2 class="section-title" style="margin-top:18px">Session &amp; Model</h2>
+        <div class="fields">
+          <div class="field full">
+            <label for="modelPreset">Model</label>
+            <select id="modelPreset">
+              <optgroup label="OpenAI">
+                <option value="gpt-4.1">GPT-4.1</option>
+                <option value="gpt-5-mini">GPT-5 mini</option>
+                <option value="gpt-5.2">GPT-5.2</option>
+                <option value="gpt-5.2-codex">GPT-5.2-Codex</option>
+                <option value="gpt-5.3-codex">GPT-5.3-Codex</option>
+                <option value="gpt-5.4" selected>GPT-5.4</option>
+                <option value="gpt-5.4-mini">GPT-5.4 mini</option>
+                <option value="gpt-5.4-nano">GPT-5.4 nano</option>
+                <option value="gpt-5.5">GPT-5.5</option>
+              </optgroup>
+              <optgroup label="Anthropic">
+                <option value="claude-haiku-4.5">Claude Haiku 4.5</option>
+                <option value="claude-sonnet-4">Claude Sonnet 4</option>
+                <option value="claude-sonnet-4.5">Claude Sonnet 4.5</option>
+                <option value="claude-sonnet-4.6">Claude Sonnet 4.6</option>
+                <option value="claude-opus-4.5">Claude Opus 4.5</option>
+                <option value="claude-opus-4.6">Claude Opus 4.6</option>
+                <option value="claude-opus-4.7">Claude Opus 4.7</option>
+                <option value="claude-opus-4.8">Claude Opus 4.8</option>
+              </optgroup>
+              <optgroup label="Google">
+                <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
+                <option value="gemini-3-flash">Gemini 3 Flash</option>
+                <option value="gemini-3.1-pro">Gemini 3.1 Pro</option>
+                <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+              </optgroup>
+              <optgroup label="GitHub">
+                <option value="raptor-mini">Raptor mini</option>
+              </optgroup>
+              <optgroup label="">
+                <option value="custom">Custom (enter rates manually)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="turns">Interactions per session</label>
+            <input id="turns" type="number" min="1" step="1" value="10" />
+          </div>
+
+          <div class="field full">
+            <label for="contextFill">Avg context fill per session (%)</label>
+            <div class="range-row">
+              <input id="contextFill" type="range" min="0" max="100" step="1" value="45" />
+              <div id="contextFillOut" class="range-pill">45%</div>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="usageProfile">Copilot mode</label>
+            <select id="usageProfile">
+              <option value="light">Ask mode — quick questions, no tools (300 in / 400 out / 500 cached)</option>
+              <option value="normal" selected>Chat &amp; Edit mode — typical day-to-day coding (1,200 in / 800 out / 2,000 cached)</option>
+              <option value="heavy">Agent / Plan mode — multi-step, tool calls, refactoring (2,000 in / 2,500 out / 8,000 cached)</option>
+              <option value="custom">Custom (enter token counts manually)</option>
+            </select>
+          </div>
+
+          <div id="customTokensSection" style="display:none">
+            <div class="fields">
+              <div class="field">
+                <label for="newPromptPerTurn">New prompt tokens per turn</label>
+                <input id="newPromptPerTurn" type="number" min="0" step="100" value="1200" />
+              </div>
+
+              <div class="field">
+                <label for="outputPerTurn">Output tokens per turn</label>
+                <input id="outputPerTurn" type="number" min="0" step="100" value="800" />
+              </div>
+
+              <div class="field full">
+                <label for="cachedPerTurn">Cached tokens per turn</label>
+                <input id="cachedPerTurn" type="number" min="0" step="100" value="2000" />
+              </div>
+            </div>
+          </div>
+
+          <div id="customRatesSection" style="display:none">
+            <div class="fields">
+              <div class="field full">
+                <label for="contextLimit">Context limit (tokens)</label>
+                <input id="contextLimit" type="number" min="1" step="1000" value="128000" />
+              </div>
+
+              <div class="field">
+                <label for="inputRate">Input cost per 1M tokens (USD)</label>
+                <input id="inputRate" type="number" min="0" step="0.001" value="3.000" />
+              </div>
+
+              <div class="field">
+                <label for="outputRate">Output cost per 1M tokens (USD)</label>
+                <input id="outputRate" type="number" min="0" step="0.001" value="15.000" />
+              </div>
+
+              <div class="field full">
+                <label for="cachedRate">Cached cost per 1M tokens (USD)</label>
+                <input id="cachedRate" type="number" min="0" step="0.001" value="1.500" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="result">
+        <h3>Per-session estimate</h3>
+        <div id="creditTotal" class="big">0.00 credits</div>
+
+        <div class="kpis">
+          <div class="kpi"><span>Session cost</span><strong id="usdTotal">$0.00</strong></div>
+        </div>
+
+        <h3 style="margin-top:14px">Your monthly allowance</h3>
+        <div class="kpis">
+          <div class="kpi"><span>Seat license</span><strong id="seatCost">$0/mo</strong></div>
+          <div class="kpi"><span>Included credits</span><strong id="includedPool">0</strong></div>
+          <div class="kpi"><span>Sessions before credits run out</span><strong id="sessionsBeforeExhaust">0</strong></div>
+          <div class="kpi"><span>Credits remaining after this session</span><strong id="creditsAfterSession">0</strong></div>
+        </div>
+
+        <div id="confidence" class="confidence"><span class="dot"></span><span>Confidence: Medium</span></div>
+        <div id="formula" class="mono"></div>
+
+        <div class="note">
+          <strong>How the new billing works:</strong><br>
+          • Each developer pays a flat seat license per month.<br>
+          • On top of that, each seat gets a pool of included AI credits.<br>
+          • Credits are consumed by Chat, CLI, Agents, and Spaces — not by code completions (those are unlimited).<br>
+          • Cost per session depends on model choice and conversation length.<br>
+          • When credits run out, usage is either blocked or billed extra (org policy).<br>
+          • 1 AI credit = $0.01 USD.
+        </div>
+
+        <details class="tips">
+          <summary>💡 Best practices to stretch your AI credits</summary>
+          <ol>
+            <li><strong>Match the model to the task.</strong> Use GPT-5 mini or Gemini 3 Flash for quick questions; reserve Opus / GPT-5.5 for hard reasoning. Frontier models cost 5–10× more per token.</li>
+            <li><strong>Start fresh chats often.</strong> Every turn re-sends the entire prior conversation. A 20-turn thread sends 20× the context.</li>
+            <li><strong>Use code completions for small edits.</strong> Inline completions and next-edit suggestions are <em>unlimited and free</em>. Don't burn chat credits on renames or one-line fixes.</li>
+            <li><strong>Trim context before asking.</strong> Use <code>#file:</code> or <code>#selection</code> instead of <code>#codebase</code>. Each unnecessary file adds thousands of input tokens per turn.</li>
+            <li><strong>Be specific in prompts.</strong> Vague prompts trigger clarifying turns. Include language, framework, expected behavior, errors. One precise prompt beats five vague ones.</li>
+            <li><strong>Avoid agent mode for trivial tasks.</strong> Agent mode runs tool calls and file reads — each is a billable round-trip. Use plain chat or completions for simple edits.</li>
+            <li><strong>Prefer Anthropic models for repeated context.</strong> Prompt caching makes cached input ~90% cheaper, so re-referencing the same large file is much cheaper on Sonnet/Opus.</li>
+            <li><strong>Set per-user budgets (admins).</strong> Prevents one runaway user from draining the shared pool. Configure under Settings → Billing → Budgets.</li>
+            <li><strong>Block "additional usage" by default (admins).</strong> Forces a hard stop at the included pool instead of surprise overages.</li>
+            <li><strong>Monitor weekly.</strong> The billing dashboard shows usage by model and user — spot heavy consumers before month-end.</li>
+          </ol>
+        </details>
+
+        <p class="muted">
+          Adjust model rates to match your enterprise’s actual pricing for accurate estimates.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const seatPricing = { business: 19, enterprise: 39 };
+    const includedCreditsPerUser = { business: 1900, enterprise: 3900 };
+
+    // Official GitHub Copilot model pricing (per 1M tokens, USD)
+    // Source: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+    const presetRates = {
+      custom: null,
+      // OpenAI
+      'gpt-4.1':        { contextLimit: 1047576, inputRate: 2.00,  outputRate: 8.00,  cachedRate: 0.50  },
+      'gpt-5-mini':     { contextLimit: 1047576, inputRate: 0.25,  outputRate: 2.00,  cachedRate: 0.025 },
+      'gpt-5.2':        { contextLimit: 1047576, inputRate: 1.75,  outputRate: 14.00, cachedRate: 0.175 },
+      'gpt-5.2-codex':  { contextLimit: 1047576, inputRate: 1.75,  outputRate: 14.00, cachedRate: 0.175 },
+      'gpt-5.3-codex':  { contextLimit: 1047576, inputRate: 1.75,  outputRate: 14.00, cachedRate: 0.175 },
+      'gpt-5.4':        { contextLimit: 1047576, inputRate: 2.50,  outputRate: 15.00, cachedRate: 0.25  },
+      'gpt-5.4-mini':   { contextLimit: 1047576, inputRate: 0.75,  outputRate: 4.50,  cachedRate: 0.075 },
+      'gpt-5.4-nano':   { contextLimit: 128000,  inputRate: 0.20,  outputRate: 1.25,  cachedRate: 0.02  },
+      'gpt-5.5':        { contextLimit: 1047576, inputRate: 5.00,  outputRate: 30.00, cachedRate: 0.50  },
+      // Anthropic (cachedRate = cached input; cache write handled separately)
+      'claude-haiku-4.5':  { contextLimit: 200000, inputRate: 1.00,  outputRate: 5.00,  cachedRate: 0.10  },
+      'claude-sonnet-4':   { contextLimit: 200000, inputRate: 3.00,  outputRate: 15.00, cachedRate: 0.30  },
+      'claude-sonnet-4.5': { contextLimit: 200000, inputRate: 3.00,  outputRate: 15.00, cachedRate: 0.30  },
+      'claude-sonnet-4.6': { contextLimit: 200000, inputRate: 3.00,  outputRate: 15.00, cachedRate: 0.30  },
+      'claude-opus-4.5':   { contextLimit: 200000, inputRate: 5.00,  outputRate: 25.00, cachedRate: 0.50  },
+      'claude-opus-4.6':   { contextLimit: 200000, inputRate: 5.00,  outputRate: 25.00, cachedRate: 0.50  },
+      'claude-opus-4.7':   { contextLimit: 200000, inputRate: 5.00,  outputRate: 25.00, cachedRate: 0.50  },
+      'claude-opus-4.8':   { contextLimit: 200000, inputRate: 5.00,  outputRate: 25.00, cachedRate: 0.50  },
+      // Google
+      'gemini-2.5-pro':    { contextLimit: 1048576, inputRate: 1.25,  outputRate: 10.00, cachedRate: 0.125 },
+      'gemini-3-flash':    { contextLimit: 1048576, inputRate: 0.50,  outputRate: 3.00,  cachedRate: 0.05  },
+      'gemini-3.1-pro':    { contextLimit: 1048576, inputRate: 2.00,  outputRate: 12.00, cachedRate: 0.20  },
+      'gemini-3.5-flash':  { contextLimit: 1048576, inputRate: 1.50,  outputRate: 9.00,  cachedRate: 0.15  },
+      // GitHub fine-tuned
+      'raptor-mini':       { contextLimit: 128000,  inputRate: 0.25,  outputRate: 2.00,  cachedRate: 0.025 }
+    };
+
+    const usageProfiles = {
+      light:  { newPromptPerTurn: 300,  outputPerTurn: 400,  cachedPerTurn: 500  },
+      normal: { newPromptPerTurn: 1200, outputPerTurn: 800,  cachedPerTurn: 2000 },
+      heavy:  { newPromptPerTurn: 2000, outputPerTurn: 2500, cachedPerTurn: 8000 },
+      custom: null
+    };
+
+    const CREDITS_PER_USD = 100; // Fixed: 1 AI credit = $0.01 USD
+
+    const ids = [
+      'planType',
+      'modelPreset', 'usageProfile', 'contextLimit', 'turns', 'contextFill', 'newPromptPerTurn',
+      'outputPerTurn', 'cachedPerTurn', 'inputRate', 'outputRate', 'cachedRate'
+    ];
+
+    const ui = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
+
+    const out = {
+      contextFillOut: document.getElementById('contextFillOut'),
+      creditTotal: document.getElementById('creditTotal'),
+      usdTotal: document.getElementById('usdTotal'),
+      seatCost: document.getElementById('seatCost'),
+      includedPool: document.getElementById('includedPool'),
+      sessionsBeforeExhaust: document.getElementById('sessionsBeforeExhaust'),
+      creditsAfterSession: document.getElementById('creditsAfterSession'),
+      formula: document.getElementById('formula'),
+      confidence: document.getElementById('confidence')
+    };
+
+    function num(el, fallback = 0) {
+      const val = Number(el.value);
+      return Number.isFinite(val) ? val : fallback;
+    }
+
+    function formatInt(n) {
+      return Math.round(n).toLocaleString();
+    }
+
+    function updatePreset() {
+      const preset = ui.modelPreset.value;
+      if (!presetRates[preset]) return;
+      const rates = presetRates[preset];
+      ui.contextLimit.value = rates.contextLimit;
+      ui.inputRate.value = rates.inputRate.toFixed(3);
+      ui.outputRate.value = rates.outputRate.toFixed(3);
+      ui.cachedRate.value = rates.cachedRate.toFixed(3);
+    }
+
+    function updateUsageProfile() {
+      const profile = ui.usageProfile.value;
+      if (!usageProfiles[profile]) return;
+      const p = usageProfiles[profile];
+      ui.newPromptPerTurn.value = p.newPromptPerTurn;
+      ui.outputPerTurn.value = p.outputPerTurn;
+      ui.cachedPerTurn.value = p.cachedPerTurn;
+    }
+
+    function updateConfidence(contextFill, turns) {
+      let level = 'Medium';
+      if (contextFill >= 75 || turns >= 20) level = 'Low';
+      if (contextFill <= 40 && turns <= 8) level = 'High';
+      out.confidence.innerHTML = '<span class="dot"></span><span>Confidence: ' + level + '</span>';
+    }
+
+    function compute() {
+      // Plan
+      const plan = ui.planType.value;
+
+      // Session inputs
+      const contextLimit = Math.max(1, num(ui.contextLimit, 128000));
+      const turns = Math.max(1, num(ui.turns, 1));
+      const contextFill = Math.min(100, Math.max(0, num(ui.contextFill, 0)));
+      const newPromptPerTurn = Math.max(0, num(ui.newPromptPerTurn, 0));
+      const outputPerTurn = Math.max(0, num(ui.outputPerTurn, 0));
+      const cachedPerTurn = Math.max(0, num(ui.cachedPerTurn, 0));
+      const creditsPerUsd = CREDITS_PER_USD;
+
+      const inputRate = Math.max(0, num(ui.inputRate, 0));
+      const outputRate = Math.max(0, num(ui.outputRate, 0));
+      const cachedRate = Math.max(0, num(ui.cachedRate, 0));
+
+      // Per-session calculation
+      const contextTokens = contextLimit * (contextFill / 100);
+      const inputPerTurn = contextTokens + newPromptPerTurn;
+
+      const totalInputTokens = inputPerTurn * turns;
+      const totalOutputTokens = outputPerTurn * turns;
+      const totalCachedTokens = cachedPerTurn * turns;
+
+      const inputUsd = (totalInputTokens / 1000000) * inputRate;
+      const outputUsd = (totalOutputTokens / 1000000) * outputRate;
+      const cachedUsd = (totalCachedTokens / 1000000) * cachedRate;
+
+      const sessionUsd = inputUsd + outputUsd + cachedUsd;
+      const sessionCredits = sessionUsd * creditsPerUsd;
+
+      // Monthly allowance
+      const seatCost = seatPricing[plan];
+      const includedCredits = includedCreditsPerUser[plan];
+      const sessionsBeforeExhaust = sessionCredits > 0 ? Math.floor(includedCredits / sessionCredits) : Infinity;
+      const creditsAfterSession = includedCredits - sessionCredits;
+
+      // Per-session output
+      out.contextFillOut.textContent = contextFill.toFixed(0) + '%';
+      out.creditTotal.textContent = sessionCredits.toFixed(2) + ' credits';
+      out.usdTotal.textContent = '$' + sessionUsd.toFixed(4);
+
+      // Monthly allowance output
+      out.seatCost.textContent = '$' + seatCost + '/mo';
+      out.includedPool.textContent = includedCredits.toLocaleString() + ' credits/mo';
+      out.sessionsBeforeExhaust.textContent = sessionsBeforeExhaust === Infinity ? '\u221e' : formatInt(sessionsBeforeExhaust) + ' sessions';
+      out.creditsAfterSession.textContent = creditsAfterSession.toFixed(2);
+      out.creditsAfterSession.style.color = creditsAfterSession < 0 ? '#b00020' : '#1f7a4e';
+
+      out.formula.textContent =
+        '\u2500\u2500 Per session \u2500\u2500\n' +
+        'contextTokens = ' + formatInt(contextLimit) + ' * ' + contextFill + '% = ' + formatInt(Math.round(contextTokens)) + '\n' +
+        'inputTokens = (' + formatInt(Math.round(contextTokens)) + ' + ' + formatInt(newPromptPerTurn) + ') * ' + turns + ' = ' + formatInt(Math.round(totalInputTokens)) + '\n' +
+        'outputTokens = ' + formatInt(outputPerTurn) + ' * ' + turns + ' = ' + formatInt(Math.round(totalOutputTokens)) + '\n' +
+        'sessionUSD = $' + sessionUsd.toFixed(4) + '\n' +
+        'sessionCredits = ' + sessionCredits.toFixed(2) + ' (1 credit = $0.01)\n\n' +
+        '\u2500\u2500 Your monthly allowance \u2500\u2500\n' +
+        'seatLicense = $' + seatCost + '/mo\n' +
+        'includedCredits = ' + includedCredits.toLocaleString() + '/mo\n' +
+        'sessionsBeforeExhaust = ' + includedCredits.toLocaleString() + ' / ' + sessionCredits.toFixed(2) + ' = ' + (sessionsBeforeExhaust === Infinity ? '\u221e' : formatInt(sessionsBeforeExhaust)) + '\n' +
+        'afterThisSession = ' + includedCredits.toLocaleString() + ' - ' + sessionCredits.toFixed(2) + ' = ' + creditsAfterSession.toFixed(2);
+
+      updateConfidence(contextFill, turns);
+    }
+
+    const customRatesSection = document.getElementById('customRatesSection');
+    const customTokensSection = document.getElementById('customTokensSection');
+
+    function toggleCustomRates() {
+      customRatesSection.style.display = ui.modelPreset.value === 'custom' ? 'block' : 'none';
+    }
+
+    function toggleCustomTokens() {
+      customTokensSection.style.display = ui.usageProfile.value === 'custom' ? 'block' : 'none';
+    }
+
+    ui.modelPreset.addEventListener('change', () => {
+      updatePreset();
+      toggleCustomRates();
+      compute();
+    });
+
+    ui.usageProfile.addEventListener('change', () => {
+      updateUsageProfile();
+      toggleCustomTokens();
+      compute();
+    });
+
+    Object.values(ui).forEach((el) => {
+      el.addEventListener('input', compute);
+      el.addEventListener('change', compute);
+    });
+
+    // Apply defaults on load
+    updatePreset();
+    updateUsageProfile();
+    toggleCustomRates();
+    toggleCustomTokens();
+    compute();
+  </script>
+</body>
+</html>
